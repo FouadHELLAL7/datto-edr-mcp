@@ -1,4 +1,4 @@
-import type { DattoEdrClient } from './client.js';
+import { DattoEdrApiError, type DattoEdrClient } from './client.js';
 
 interface SwaggerDoc {
   basePath?: string;
@@ -69,4 +69,27 @@ export async function resolveModel(client: DattoEdrClient, candidates: string[],
         ? `Related models: ${related.join(', ')}. Query them with datto_edr_raw_request.`
         : 'Use datto_edr_api_models to list what it does expose.'),
   );
+}
+
+/**
+ * Runs a request against the usual model name (the first candidate) and reads
+ * swagger only when the instance answers 404 for it. Swagger can take longer
+ * than the request timeout on large instances, so it must not gate every call.
+ */
+export async function withModel<T>(
+  client: DattoEdrClient,
+  candidates: string[],
+  keyword: string,
+  run: (model: string) => Promise<T>,
+): Promise<T> {
+  try {
+    return await run(candidates[0]);
+  } catch (error) {
+    if (!(error instanceof DattoEdrApiError) || error.status !== 404) throw error;
+    // LoopBack's 'Unknown "Model" id "x"': the endpoint exists, the record does not.
+    if (/unknown ".*" id/i.test(error.message)) throw error;
+    const model = await resolveModel(client, candidates, keyword);
+    if (model === candidates[0]) throw error;
+    return run(model);
+  }
 }
