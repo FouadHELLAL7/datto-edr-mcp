@@ -181,9 +181,9 @@ Call `datto_edr_navigate` with a domain for a guided list; every tool is always 
 | alerts | `datto_edr_alert_details_list` | Enriched alert records | `GET AlertDetails` |
 | targets | `datto_edr_target_groups_list` / `_get` | Target groups | `GET targets` |
 | targets | `datto_edr_addresses_list` | Discovered hosts per target group | `GET Addresses` |
-| organizations | `datto_edr_organizations_list` / `_get` | Organizations (tenants) | resolved from swagger |
-| organizations | `datto_edr_locations_list` / `_get` | Locations | resolved from swagger |
-| organizations | `datto_edr_integrations_list` | Integrations | resolved from swagger |
+| organizations | `datto_edr_organizations_list` / `_get` | Organizations (tenants) | `GET Organizations` |
+| organizations | `datto_edr_locations_list` / `_get` | Locations | `GET Locations` |
+| organizations | `datto_edr_integrations_list` | Integrations | `GET Integrations` |
 | scans | `datto_edr_scans_list` / `_get` | Scans | `GET scans` |
 | scans | `datto_edr_tasks_list` / `_get` | User tasks (scan/response progress) | `GET usertasks` |
 | scans | `datto_edr_task_items_list` | Per-host results of a task | `GET userTaskItems` |
@@ -198,8 +198,8 @@ Call `datto_edr_navigate` with a domain for a guided list; every tool is always 
 
 Every endpoint was verified against the official InfocyteHUNTAPI PowerShell module, the Datto
 EDR help, or other public clients ([docs/DATTO_EDR_API.md](docs/DATTO_EDR_API.md)).
-Organizations, Locations and Integrations have no public client, so those tools look the model
-up in the instance's swagger at call time instead of guessing a path. Closing alerts is not
+Organizations, Locations and Integrations have no public client; their paths were confirmed on a
+live instance, and the tools fall back to the instance's swagger if a path returns 404. Closing alerts is not
 implemented because no verified endpoint exists.
 
 **Filtering example** (alerts from one day with high severity, only some fields):

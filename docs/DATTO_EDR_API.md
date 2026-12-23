@@ -12,7 +12,7 @@ Sources used to verify every endpoint this server calls:
 
 No live instance was available while building, so the instance's own
 `/explorer/swagger.json` could not be read. The server reads it at runtime
-(`datto_edr_api_models`), and uses it to resolve the newer models that no public client covers.
+(`datto_edr_api_models`), and as a fallback for the newer models that no public client covers.
 
 ## Base URL and auth
 
@@ -58,14 +58,15 @@ No live instance was available while building, so the instance's own
 Response extensions used for isolation: `Host Isolation` and `Host Isolation Restore`
 (XSOAR `infocyte-isolate-host` / `infocyte-restore-host`).
 
-## Resolved at runtime (not in any public client)
+## Confirmed on a live instance (not in any public client)
 
 Organizations and Locations were added to Datto EDR in October 2023, and Integrations are
-configured in the UI. No public client calls them, so the server does not hard-code their
-paths. `datto_edr_organizations_*`, `datto_edr_locations_*` and `datto_edr_integrations_list`
-read `/explorer/swagger.json` from the instance and use the first model that exists from a
-short candidate list (for example `Organizations`, `Organization`). If none exists, the tool
-returns the related model names the instance does expose.
+configured in the UI. No public client calls them, but `GET Organizations`,
+`GET Organizations/count`, `GET Locations/count` and `GET Integrations/count` answered on a live
+instance in December 2026. `datto_edr_organizations_*`, `datto_edr_locations_*` and
+`datto_edr_integrations_list` call these models directly. Only if the endpoint returns 404 do they
+read `/explorer/swagger.json` (which can exceed the 30 s timeout) and use the first model that
+exists from a short candidate list. If none exists, the tool returns the related model names.
 
 ## Not implemented (no verified endpoint)
 

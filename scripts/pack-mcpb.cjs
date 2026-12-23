@@ -48,6 +48,7 @@ try {
     name: pkg.name,
     version: pkg.version,
     description: pkg.description,
+    type: pkg.type,
     main: pkg.main,
     dependencies: pkg.dependencies,
   };
